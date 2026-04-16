@@ -109,13 +109,111 @@
         const TRACING_TOLERANCE = 5; 
         
         // LEVELS: Define your garden levels here. Add or remove items easily!
-        const GARDEN_LEVELS = [
-            { id: 'level1', name: 'Level 1: The Seeds (Round Letters)', items: ['a', 'aaaa', 'c', 'cccc', 'd', 'dddd', 'g', 'gggg', 'o', 'oooo', 'q', 'qqqq'] },
-            { id: 'level2', name: 'Level 2: Sprouts (Spike Letters)', items: ['i', 'iiii', 't', 'tttt', 'u', 'uuuu', 'w', 'wwww', 'j', 'jjjj', 'p', 'pppp'] },
-            { id: 'level3', name: 'Level 3: Vines (Loop Letters)', items: ['e', 'eeee', 'l', 'llll', 'h', 'hhhh', 'k', 'kkkk', 'b', 'bbbb', 'f', 'ffff'] },
-            { id: 'level4', name: 'Level 4: First Blooms (Words)', items: ['cat', 'dog', 'log', 'bug'] },
-            { id: 'level5', name: 'Level 5: The Garden (Big Words)', items: ['apple', 'leaf', 'tree'] }
-        ];
+        
+    const GARDEN_LEVELS = [
+
+    // ── LETTER GROUP 1: i, t, u, w, e, l, b ──────────────────────────────
+    {
+        id: 'level1',
+        name: 'Level 1: Undercurve Letters (i, t, u, w, e, l, b)',
+        items: ['i', 'iiii', 't', 'tttt', 'u', 'uuuu', 'w', 'wwww', 'e', 'eeee', 'l', 'llll', 'b', 'bbbb']
+    },
+    // Words using only: i, t, u, w, e, l, b
+    {
+        id: 'level2',
+        name: 'Level 2: First Words',
+        items: ['bit', 'let', 'tub', 'web', 'belt', 'blue', 'tile', 'will', 'bell', 'built']
+    },
+
+    // ── LETTER GROUP 2: h, f, k, r, s, j, p ─────────────────────────────
+    {
+        id: 'level3',
+        name: 'Level 3: Loop Letters (h, f, k, r, s, j, p)',
+        items: ['h', 'hhhh', 'f', 'ffff', 'k', 'kkkk', 'r', 'rrrr', 's', 'ssss', 'j', 'jjjj', 'p', 'pppp']
+    },
+    // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p
+    {
+        id: 'level4',
+        name: 'Level 4: More Words',
+        items: ['fish', 'ship', 'trip', 'shelf', 'whisk', 'three', 'tree', 'free', 'rule', 'stir', 'just', 'help']
+    },
+
+    // ── LETTER GROUP 3: a, d, g, o, c, q ─────────────────────────────────
+    {
+        id: 'level5',
+        name: 'Level 5: Downcurve Letters (a, d, g, o, c, q)',
+        items: ['a', 'aaaa', 'd', 'dddd', 'g', 'gggg', 'o', 'oooo', 'c', 'cccc', 'q', 'qqqq']
+    },
+    // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p, a, d, g, o, c, q
+    {
+        id: 'level6',
+        name: 'Level 6: Growing Words',
+        items: ['frog', 'coat', 'road', 'ghost', 'clock', 'block', 'flash', 'proud', 'cloak', 'shock']
+    },
+
+    // ── LETTER GROUP 4: n, m, y, x, v, z ─────────────────────────────────
+    {
+        id: 'level7',
+        name: 'Level 7: Overcurve Letters (n, m, y, x, v, z)',
+        items: ['n', 'nnnn', 'm', 'mmmm', 'y', 'yyyy', 'x', 'xxxx', 'v', 'vvvv', 'z', 'zzzz']
+    },
+    // Words using all lowercase letters (no restrictions now)
+    {
+        id: 'level8',
+        name: 'Level 8: All Lowercase Words',
+        items: ['monkey', 'funny', 'dizzy', 'boxing', 'gravy', 'envy', 'nimble', 'example', 'vitamin', 'mixing']
+    },
+
+    // ── UPPERCASE GROUP 1: A, O, D, C, E ─────────────────────────────────
+    {
+        id: 'level9',
+        name: 'Level 9: Uppercase Downcurve (A, O, D, C, E)',
+        items: ['A', 'AAAA', 'O', 'OOOO', 'D', 'DDDD', 'C', 'CCCC', 'E', 'EEEE']
+    },
+
+    // ── UPPERCASE GROUP 2: N, M, H, K, U, Y, Z, V, W, X ─────────────────
+    {
+        id: 'level10',
+        name: 'Level 10: Uppercase Curve Forward (N, M, H, K, U, Y, Z, V, W, X)',
+        items: ['N', 'NNNN', 'M', 'MMMM', 'H', 'HHHH', 'K', 'KKKK', 'U', 'UUUU', 'Y', 'YYYY', 'Z', 'ZZZZ', 'V', 'VVVV', 'W', 'WWWW', 'X', 'XXXX']
+    },
+
+    // ── UPPERCASE GROUP 3: I, J, Q ────────────────────────────────────────
+    {
+        id: 'level11',
+        name: 'Level 11: Uppercase Special (I, J, Q)',
+        items: ['I', 'IIII', 'J', 'JJJJ', 'Q', 'QQQQ']
+    },
+
+    // ── UPPERCASE GROUP 4: T, F ───────────────────────────────────────────
+    {
+        id: 'level12',
+        name: 'Level 12: Uppercase (T, F)',
+        items: ['T', 'TTTT', 'F', 'FFFF']
+    },
+
+    // ── UPPERCASE GROUP 5: G, S, L ────────────────────────────────────────
+    {
+        id: 'level13',
+        name: 'Level 13: Uppercase (G, S, L)',
+        items: ['G', 'GGGG', 'S', 'SSSS', 'L', 'LLLL']
+    },
+
+    // ── UPPERCASE GROUP 6: P, R, B ────────────────────────────────────────
+    {
+        id: 'level14',
+        name: 'Level 14: Uppercase (P, R, B)',
+        items: ['P', 'PPPP', 'R', 'RRRR', 'B', 'BBBB']
+    },
+
+    // ── CAPSTONE: Sentences using full alphabet ───────────────────────────
+    {
+        id: 'level15',
+        name: 'Level 15: Sentences',
+        items: ['The big frog jumps.', 'My dog can run fast.', 'We went to the park.']
+    }
+
+];
         
         // =====================================================================
 
