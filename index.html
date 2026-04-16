@@ -13,8 +13,6 @@
     
     <style>
         body {
-            touch-action: none;
-            overflow: hidden;
             background-color: #f0fdf4; /* Soothing soft green */
         }
         #canvas-container {
@@ -23,6 +21,9 @@
         }
         canvas {
             display: block;
+            width: 100%;
+            height: auto;
+            touch-action: none; /* Prevents scrolling while tracing on the canvas */
             background-color: #fffaf0; /* Warm off-white/cream */
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -38,14 +39,14 @@
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-4 font-sans text-green-900">
 
-    <div class="max-w-4xl w-full text-center space-y-6">
+    <div class="max-w-4xl w-full text-center space-y-3">
         <header>
-            <h1 class="text-4xl font-bold text-green-800 mb-2">Cursive Garden</h1>
-            <p class="text-green-600 font-medium">Trace the vines to make the garden grow! No clicking needed.</p>
+            <h1 class="text-3xl font-bold text-green-800 mb-1">Cursive Garden</h1>
+            <p class="text-green-600 font-medium text-sm">Trace the vines to make the garden grow! No clicking needed.</p>
         </header>
 
         <!-- Controls -->
-        <div class="flex flex-col items-center gap-4 mb-4 bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm">
+        <div class="flex flex-col items-center gap-3 mb-2 bg-green-50 p-3 rounded-xl border border-green-200 shadow-sm">
             
             <!-- Level & Word Selection -->
             <div class="flex flex-wrap justify-center gap-4 w-full">
@@ -81,7 +82,7 @@
         </div>
 
         <!-- Canvas Area -->
-        <div id="canvas-container" class="inline-block border-4 border-green-300 rounded-2xl p-2 bg-white shadow-lg relative">
+        <div id="canvas-container" class="w-full max-w-[700px] mx-auto border-4 border-green-300 rounded-2xl p-2 bg-white shadow-lg relative">
             <canvas id="traceCanvas"></canvas>
         </div>
 
@@ -260,21 +261,37 @@
             draw();
         }
 
-        canvas.addEventListener('mousemove', (e) => {
+        // Helper function to handle responsive canvas scaling
+        function getPointerCoords(e) {
             const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            checkPath(x, y);
+            // Scale x and y in case the canvas is sized down by CSS
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX = e.clientX;
+            let clientY = e.clientY;
+            
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            }
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const coords = getPointerCoords(e);
+            checkPath(coords.x, coords.y);
         });
 
         // Touch support for touchscreens
         canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            const rect = canvas.getBoundingClientRect();
-            const touch = e.touches[0];
-            const x = touch.clientX - rect.left;
-            const y = touch.clientY - rect.top;
-            checkPath(x, y);
+            const coords = getPointerCoords(e);
+            checkPath(coords.x, coords.y);
         }, { passive: false });
 
         levelSelect.addEventListener('change', updateItemsDropdown);
