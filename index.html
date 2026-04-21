@@ -6,10 +6,10 @@
     <title>Cursive Trace Master</title>
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Add Google Fonts for Cursive -->
+    <!-- Add Google Fonts for Cursive (Playwrite US Trad Guides) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playwrite+CA:wght@100..400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playwrite+US+Trad+Guides&display=swap" rel="stylesheet">
     
     <style>
         body {
@@ -42,7 +42,11 @@
     <div class="max-w-4xl w-full text-center space-y-3">
         <header>
             <h1 class="text-3xl font-bold text-green-800 mb-1">Cursive Garden</h1>
-            <p class="text-green-600 font-medium text-sm">Trace the vines to make the garden grow! No clicking needed.</p>
+            <p class="text-green-600 font-medium text-sm">Trace the vines to make the garden grow!</p>
+            <div class="mt-2 inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-green-200">
+                <span class="text-green-700 font-semibold text-sm">Session Average:</span>
+                <span id="runningScoreDisplay" class="text-green-900 font-bold">--%</span>
+            </div>
         </header>
 
         <!-- Controls -->
@@ -68,6 +72,15 @@
             <!-- Additional Controls -->
             <div class="flex flex-wrap justify-center items-center gap-6 w-full mt-2">
                 <div class="flex items-center space-x-2">
+                    <label class="font-semibold text-green-800" title="Adjust the difficulty level">Difficulty:</label>
+                    <select id="difficultySelect" class="border-2 border-green-300 rounded-lg px-3 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-green-500 text-green-900 cursor-pointer">
+                        <option value="beginner">Beginner</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="expert">Expert</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center space-x-2">
                     <label class="font-semibold text-green-800" title="Adjust to help with motor control">Size:</label>
                     <input type="range" id="sizeSlider" min="80" max="250" value="150" class="w-32 cursor-pointer">
                 </div>
@@ -91,9 +104,11 @@
             <!-- Dynamic Message -->
         </div>
 
-        <footer class="text-sm text-green-600 italic font-medium flex flex-col items-center">
-            <span>Tip: Move slowly like a snail and stay on the path!</span>
-            <span class="font-bold mt-2 text-green-700 bg-green-100 px-4 py-1 rounded-full shadow-sm">Press SPACEBAR to go to the next letter ➡️</span>
+        <footer class="text-sm text-green-600 italic font-medium flex flex-col items-center gap-2 mt-2">
+            <div class="flex gap-4">
+                <span class="bg-green-100 px-3 py-1 rounded shadow-sm border border-green-200">Hold <b>SHIFT</b> to Draw ✏️</span>
+                <span class="bg-purple-100 px-3 py-1 rounded shadow-sm border border-purple-200 text-purple-800">Press <b>ENTER</b> to Finish & Get Score ✅</span>
+            </div>
         </footer>
     </div>
 
@@ -102,159 +117,156 @@
         // TEACHER SETTINGS
         // =====================================================================
         
-        // TRACING TOLERANCE (Leeway): How far off the path a student can trace 
-        // before the line turns orange. 
-        // - Larger number (e.g., 35 or 45) = Easier, more leeway.
-        // - Smaller number (e.g., 10 or 15) = Harder, requires strict precision.
-        const TRACING_TOLERANCE = 5; 
-        
-        // ERROR BUFFER (Outer Zone): How far *beyond* the tolerance zone the orange 
-        // line will draw. If they move outside this total area, the "invisible pen" 
-        // lifts up so it doesn't draw accidental scribbles across the screen.
-        const ERROR_BUFFER = 15; 
-        
+        // DIFFICULTY SETTINGS: Adjust the tolerance (leeway) for each level.
+        // - Larger number (e.g., 20 or 25) = Easier, more leeway.
+        // - Smaller number (e.g., 6 or 10) = Harder, requires strict precision.
+        const DIFFICULTY_SETTINGS = {
+            beginner: 15,
+            normal: 9,
+            expert: 2
+        };
+
         // LEVELS: Define your garden levels here. Add or remove items easily!
-        
- const GARDEN_LEVELS = [
+        const GARDEN_LEVELS = [
 
-    // ── LETTER GROUP 1: i, t, u, w, e, l, b ──────────────────────────────
-    {
-        id: 'level1',
-        name: 'Level 1: Undercurve Letters (i, t, u, w, e, l, b)',
-        items: ['i', 'iiii', 't', 'tttt', 'u', 'uuuu', 'w', 'wwww', 'e', 'eeee', 'l', 'llll', 'b', 'bbbb']
-    },
-    // Words using only: i, t, u, w, e, l, b
-    {
-        id: 'level2',
-        name: 'Level 2: First Words',
-        items: ['bit', 'let', 'tub', 'web', 'belt', 'blue', 'tile', 'will', 'bell', 'built']
-    },
+            // ── LETTER GROUP 1: i, t, u, w, e, l, b ──────────────────────────────
+            {
+                id: 'level1',
+                name: 'Level 1: Undercurve Letters (i, t, u, w, e, l, b)',
+                items: ['i', 'iiii', 't', 'tttt', 'u', 'uuuu', 'w', 'wwww', 'e', 'eeee', 'l', 'llll', 'b', 'bbbb']
+            },
+            // Words using only: i, t, u, w, e, l, b
+            {
+                id: 'level2',
+                name: 'Level 2: First Words',
+                items: ['bit', 'let', 'tub', 'web', 'belt', 'blue', 'tile', 'will', 'bell', 'built']
+            },
 
-    // ── LETTER GROUP 2: h, f, k, r, s, j, p ─────────────────────────────
-    {
-        id: 'level3',
-        name: 'Level 3: Loop Letters (h, f, k, r, s, j, p)',
-        items: ['h', 'hhhh', 'f', 'ffff', 'k', 'kkkk', 'r', 'rrrr', 's', 'ssss', 'j', 'jjjj', 'p', 'pppp']
-    },
-    // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p
-    {
-        id: 'level4',
-        name: 'Level 4: More Words',
-        items: ['fish', 'ship', 'trip', 'shelf', 'whisk', 'three', 'tree', 'free', 'rule', 'stir', 'just', 'help']
-    },
+            // ── LETTER GROUP 2: h, f, k, r, s, j, p ─────────────────────────────
+            {
+                id: 'level3',
+                name: 'Level 3: Loop Letters (h, f, k, r, s, j, p)',
+                items: ['h', 'hhhh', 'f', 'ffff', 'k', 'kkkk', 'r', 'rrrr', 's', 'ssss', 'j', 'jjjj', 'p', 'pppp']
+            },
+            // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p
+            {
+                id: 'level4',
+                name: 'Level 4: More Words',
+                items: ['fish', 'ship', 'trip', 'shelf', 'whisk', 'three', 'tree', 'free', 'rule', 'stir', 'just', 'help']
+            },
 
-    // ── LETTER GROUP 3: a, d, g, o, c, q ─────────────────────────────────
-    {
-        id: 'level5',
-        name: 'Level 5: Downcurve Letters (a, d, g, o, c, q)',
-        items: ['a', 'aaaa', 'd', 'dddd', 'g', 'gggg', 'o', 'oooo', 'c', 'cccc', 'q', 'qqqq']
-    },
-    // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p, a, d, g, o, c, q
-    {
-        id: 'level6',
-        name: 'Level 6: Growing Words',
-        items: ['frog', 'coat', 'road', 'ghost', 'clock', 'block', 'flash', 'proud', 'cloak', 'shock']
-    },
+            // ── LETTER GROUP 3: a, d, g, o, c, q ─────────────────────────────────
+            {
+                id: 'level5',
+                name: 'Level 5: Downcurve Letters (a, d, g, o, c, q)',
+                items: ['a', 'aaaa', 'd', 'dddd', 'g', 'gggg', 'o', 'oooo', 'c', 'cccc', 'q', 'qqqq']
+            },
+            // Words using only: i, t, u, w, e, l, b, h, f, k, r, s, j, p, a, d, g, o, c, q
+            {
+                id: 'level6',
+                name: 'Level 6: Growing Words',
+                items: ['frog', 'coat', 'road', 'ghost', 'clock', 'block', 'flash', 'proud', 'cloak', 'shock']
+            },
 
-    // ── LETTER GROUP 4: n, m, y, x, v, z ─────────────────────────────────
-    {
-        id: 'level7',
-        name: 'Level 7: Overcurve Letters (n, m, y, x, v, z)',
-        items: ['n', 'nnnn', 'm', 'mmmm', 'y', 'yyyy', 'x', 'xxxx', 'v', 'vvvv', 'z', 'zzzz']
-    },
-    // Words using all lowercase letters
-    {
-        id: 'level8',
-        name: 'Level 8: All Lowercase Words',
-        items: ['monkey', 'funny', 'dizzy', 'boxing', 'gravy', 'envy', 'nimble', 'example', 'vitamin', 'mixing']
-    },
+            // ── LETTER GROUP 4: n, m, y, x, v, z ─────────────────────────────────
+            {
+                id: 'level7',
+                name: 'Level 7: Overcurve Letters (n, m, y, x, v, z)',
+                items: ['n', 'nnnn', 'm', 'mmmm', 'y', 'yyyy', 'x', 'xxxx', 'v', 'vvvv', 'z', 'zzzz']
+            },
+            // Words using all lowercase letters
+            {
+                id: 'level8',
+                name: 'Level 8: All Lowercase Words',
+                items: ['monkey', 'funny', 'dizzy', 'boxing', 'gravy', 'envy', 'nimble', 'example', 'vitamin', 'mixing']
+            },
 
-    // ── UPPERCASE GROUP 1: A, O, D, C, E ─────────────────────────────────
-    {
-        id: 'level9',
-        name: 'Level 9: Uppercase Downcurve (A, O, D, C, E)',
-        items: ['A', 'AAAA', 'O', 'OOOO', 'D', 'DDDD', 'C', 'CCCC', 'E', 'EEEE']
-    },
-    // Proper nouns starting with A, O, D, C, or E
-    {
-        id: 'level10',
-        name: 'Level 10: First Names (A, O, D, C, E)',
-        items: ['Ada', 'Ace', 'Ava', 'Amos', 'Owen', 'Doc', 'Dot', 'Dave', 'Cole', 'Coco', 'Ed', 'Eva']
-    },
+            // ── UPPERCASE GROUP 1: A, O, D, C, E ─────────────────────────────────
+            {
+                id: 'level9',
+                name: 'Level 9: Uppercase Downcurve (A, O, D, C, E)',
+                items: ['A', 'AAAA', 'O', 'OOOO', 'D', 'DDDD', 'C', 'CCCC', 'E', 'EEEE']
+            },
+            // Proper nouns starting with A, O, D, C, or E
+            {
+                id: 'level10',
+                name: 'Level 10: First Names (A, O, D, C, E)',
+                items: ['Ada', 'Ace', 'Ava', 'Amos', 'Owen', 'Doc', 'Dot', 'Dave', 'Cole', 'Coco', 'Ed', 'Eva']
+            },
 
-    // ── UPPERCASE GROUP 2: N, M, H, K, U, Y, Z, V, W, X ─────────────────
-    {
-        id: 'level11',
-        name: 'Level 11: Uppercase Curve Forward (N, M, H, K, U, Y, Z, V, W, X)',
-        items: ['N', 'NNNN', 'M', 'MMMM', 'H', 'HHHH', 'K', 'KKKK', 'U', 'UUUU', 'Y', 'YYYY', 'Z', 'ZZZZ', 'V', 'VVVV', 'W', 'WWWW', 'X', 'XXXX']
-    },
-    // Proper nouns starting with N, M, H, K, U, Y, Z, V, W, X (or any prior uppercase)
-    {
-        id: 'level12',
-        name: 'Level 12: More Names (N, M, H, K, U, Y, Z, V, W, X)',
-        items: ['Nina', 'Nora', 'Max', 'Maya', 'Hank', 'Kim', 'Uma', 'Yuki', 'Zoe', 'Vera', 'Wendy', 'Nova']
-    },
+            // ── UPPERCASE GROUP 2: N, M, H, K, U, Y, Z, V, W, X ─────────────────
+            {
+                id: 'level11',
+                name: 'Level 11: Uppercase Curve Forward (N, M, H, K, U, Y, Z, V, W, X)',
+                items: ['N', 'NNNN', 'M', 'MMMM', 'H', 'HHHH', 'K', 'KKKK', 'U', 'UUUU', 'Y', 'YYYY', 'Z', 'ZZZZ', 'V', 'VVVV', 'W', 'WWWW', 'X', 'XXXX']
+            },
+            // Proper nouns starting with N, M, H, K, U, Y, Z, V, W, X (or any prior uppercase)
+            {
+                id: 'level12',
+                name: 'Level 12: More Names (N, M, H, K, U, Y, Z, V, W, X)',
+                items: ['Nina', 'Nora', 'Max', 'Maya', 'Hank', 'Kim', 'Uma', 'Yuki', 'Zoe', 'Vera', 'Wendy', 'Nova']
+            },
 
-    // ── UPPERCASE GROUP 3: I, J, Q ────────────────────────────────────────
-    {
-        id: 'level13',
-        name: 'Level 13: Uppercase Special (I, J, Q)',
-        items: ['I', 'IIII', 'J', 'JJJJ', 'Q', 'QQQQ']
-    },
-    // Proper nouns starting with I, J, or Q (or any prior uppercase)
-    {
-        id: 'level14',
-        name: 'Level 14: More Names (I, J, Q)',
-        items: ['Iris', 'Ivan', 'Jack', 'Jade', 'June', 'Joel', 'Quinn']
-    },
+            // ── UPPERCASE GROUP 3: I, J, Q ────────────────────────────────────────
+            {
+                id: 'level13',
+                name: 'Level 13: Uppercase Special (I, J, Q)',
+                items: ['I', 'IIII', 'J', 'JJJJ', 'Q', 'QQQQ']
+            },
+            // Proper nouns starting with I, J, or Q (or any prior uppercase)
+            {
+                id: 'level14',
+                name: 'Level 14: More Names (I, J, Q)',
+                items: ['Iris', 'Ivan', 'Jack', 'Jade', 'June', 'Joel', 'Quinn']
+            },
 
-    // ── UPPERCASE GROUP 4: T, F ───────────────────────────────────────────
-    {
-        id: 'level15',
-        name: 'Level 15: Uppercase (T, F)',
-        items: ['T', 'TTTT', 'F', 'FFFF']
-    },
-    // Proper nouns starting with T or F (or any prior uppercase)
-    {
-        id: 'level16',
-        name: 'Level 16: More Names (T, F)',
-        items: ['Tina', 'Tara', 'Tom', 'Fred', 'Fern', 'Frank']
-    },
+            // ── UPPERCASE GROUP 4: T, F ───────────────────────────────────────────
+            {
+                id: 'level15',
+                name: 'Level 15: Uppercase (T, F)',
+                items: ['T', 'TTTT', 'F', 'FFFF']
+            },
+            // Proper nouns starting with T or F (or any prior uppercase)
+            {
+                id: 'level16',
+                name: 'Level 16: More Names (T, F)',
+                items: ['Tina', 'Tara', 'Tom', 'Fred', 'Fern', 'Frank']
+            },
 
-    // ── UPPERCASE GROUP 5: G, S, L ────────────────────────────────────────
-    {
-        id: 'level17',
-        name: 'Level 17: Uppercase (G, S, L)',
-        items: ['G', 'GGGG', 'S', 'SSSS', 'L', 'LLLL']
-    },
-    // Proper nouns starting with G, S, or L (or any prior uppercase)
-    {
-        id: 'level18',
-        name: 'Level 18: More Names (G, S, L)',
-        items: ['Grace', 'Gus', 'Sam', 'Sofia', 'Sara', 'Lily', 'Lena', 'Luke']
-    },
+            // ── UPPERCASE GROUP 5: G, S, L ────────────────────────────────────────
+            {
+                id: 'level17',
+                name: 'Level 17: Uppercase (G, S, L)',
+                items: ['G', 'GGGG', 'S', 'SSSS', 'L', 'LLLL']
+            },
+            // Proper nouns starting with G, S, or L (or any prior uppercase)
+            {
+                id: 'level18',
+                name: 'Level 18: More Names (G, S, L)',
+                items: ['Grace', 'Gus', 'Sam', 'Sofia', 'Sara', 'Lily', 'Lena', 'Luke']
+            },
 
-    // ── UPPERCASE GROUP 6: P, R, B ────────────────────────────────────────
-    {
-        id: 'level19',
-        name: 'Level 19: Uppercase (P, R, B)',
-        items: ['P', 'PPPP', 'R', 'RRRR', 'B', 'BBBB']
-    },
-    // Proper nouns starting with P, R, or B — full uppercase alphabet now known!
-    {
-        id: 'level20',
-        name: 'Level 20: More Names (P, R, B)',
-        items: ['Paige', 'Pete', 'Rosa', 'Ruby', 'Ryan', 'Beth', 'Bruno']
-    },
+            // ── UPPERCASE GROUP 6: P, R, B ────────────────────────────────────────
+            {
+                id: 'level19',
+                name: 'Level 19: Uppercase (P, R, B)',
+                items: ['P', 'PPPP', 'R', 'RRRR', 'B', 'BBBB']
+            },
+            // Proper nouns starting with P, R, or B — full uppercase alphabet now known!
+            {
+                id: 'level20',
+                name: 'Level 20: More Names (P, R, B)',
+                items: ['Paige', 'Pete', 'Rosa', 'Ruby', 'Ryan', 'Beth', 'Bruno']
+            },
 
-    // ── CAPSTONE: Sentences using full alphabet ───────────────────────────
-    {
-        id: 'level21',
-        name: 'Level 21: Sentences',
-        items: ['The big frog jumps.', 'My dog can run fast.', 'We went to the park.']
-    }
+            // ── CAPSTONE: Sentences using full alphabet ───────────────────────────
+            {
+                id: 'level21',
+                name: 'Level 21: Sentences',
+                items: ['The big frog jumps.', 'My dog can run fast.', 'We went to the park.']
+            }
 
-];
+        ];
         
         // =====================================================================
 
@@ -265,8 +277,9 @@
         const itemSelect = document.getElementById('itemSelect');
         const resetBtn = document.getElementById('resetBtn');
         const sizeSlider = document.getElementById('sizeSlider');
+        const difficultySelect = document.getElementById('difficultySelect');
 
-        // Set canvas size (made slightly wider for longer words)
+        // Set canvas size
         canvas.width = 700;
         canvas.height = 400;
 
@@ -276,7 +289,19 @@
         hitCanvas.height = canvas.height;
         const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true });
 
+        // App State
+        let TRACING_TOLERANCE = 12; // Adjusted via dropdown and teacher settings
         let userProgress = [];
+        let isPenDown = false;
+        let currentX = 0;
+        let currentY = 0;
+        
+        // Score Tracking
+        let totalFrames = 0;
+        let correctFrames = 0;
+        let inkPoints = [];
+        let initialInkCount = 0;
+        let sessionScores = []; // Stores all completed scores for the running average
 
         function populateLevels() {
             GARDEN_LEVELS.forEach((lvl, index) => {
@@ -301,21 +326,40 @@
         }
 
         function initLetter() {
+            const diffKey = difficultySelect.value;
+            TRACING_TOLERANCE = DIFFICULTY_SETTINGS[diffKey];
             const text = itemSelect.value;
             const fontSize = sizeSlider.value;
             
             // 1. Draw the text to the hidden hit canvas
             hitCtx.clearRect(0, 0, canvas.width, canvas.height);
-            hitCtx.font = `${fontSize}px "Playwrite CA"`;
+            hitCtx.font = `${fontSize}px "Playwrite US Trad Guides", cursive`;
             hitCtx.fillStyle = 'black';
             hitCtx.textAlign = 'center';
             hitCtx.textBaseline = 'middle';
             hitCtx.fillText(text, canvas.width / 2, canvas.height / 2);
 
-            // 2. Reset user progress
+            // 2. Extract points for coverage tracking
+            inkPoints = [];
+            const imgData = hitCtx.getImageData(0, 0, canvas.width, canvas.height).data;
+            // Step through pixels to find ink (every 4th pixel to save processing time)
+            for (let y = 0; y < canvas.height; y += 4) {
+                for (let x = 0; x < canvas.width; x += 4) {
+                    const alphaIndex = (y * canvas.width + x) * 4 + 3;
+                    if (imgData[alphaIndex] > 50) {
+                        inkPoints.push({x, y});
+                    }
+                }
+            }
+            initialInkCount = Math.max(1, inkPoints.length);
+
+            // 3. Reset app state
             userProgress = [];
+            isPenDown = false;
+            totalFrames = 0;
+            correctFrames = 0;
             
-            statusMsg.innerHTML = "Ready to plant! 🌱";
+            statusMsg.innerHTML = "Ready to plant! 🌱 Hold SHIFT to trace.";
             statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-green-600";
             
             draw();
@@ -324,21 +368,11 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Background Lines (School paper style, but earthy)
-            ctx.beginPath();
-            ctx.strokeStyle = '#dcfce7'; // Very soft green
-            ctx.lineWidth = 2;
-            for(let i=100; i<400; i+=60) {
-                ctx.moveTo(0, i);
-                ctx.lineTo(canvas.width, i);
-            }
-            ctx.stroke();
-
             const text = itemSelect.value;
             const fontSize = sizeSlider.value;
 
-            // Draw Guide Path using the Font (Always enabled now)
-            ctx.font = `${fontSize}px "Playwrite CA"`;
+            // Draw Guide Path using the Font
+            ctx.font = `${fontSize}px "Playwrite US Trad Guides", cursive`;
             ctx.fillStyle = '#bbf7d0'; // Light green guide
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -353,12 +387,12 @@
                 for(let i = 0; i < userProgress.length; i++) {
                     const point = userProgress[i];
                     
-                    if (point.break) continue; // Skip drawing if the pen was lifted
+                    if (point.break) continue; // Pen was lifted
 
                     if (i === 0 || userProgress[i-1].break) {
-                        // Start of a new drawing segment, do nothing until the next point
+                        // Start of a new drawing segment
                     } else {
-                        // Draw segment by segment to keep colors distinct
+                        // Draw segment by segment
                         ctx.beginPath();
                         ctx.strokeStyle = point.correct ? '#16a34a' : '#d97706';
                         ctx.moveTo(userProgress[i-1].x, userProgress[i-1].y);
@@ -370,74 +404,125 @@
         }
 
         function checkPath(x, y) {
+            // Only evaluate and draw if the pen is down
+            if (!isPenDown) return;
+
             let isCorrect = false;
-            let shouldDraw = false;
             
-            const maxRadius = TRACING_TOLERANCE + ERROR_BUFFER;
-            const startX = Math.floor(Math.max(0, x - maxRadius));
-            const startY = Math.floor(Math.max(0, y - maxRadius));
-            const sizeX = Math.floor(Math.min(canvas.width - startX, maxRadius * 2));
-            const sizeY = Math.floor(Math.min(canvas.height - startY, maxRadius * 2));
+            // Check a square boundary around the mouse based on tolerance
+            const startX = Math.floor(Math.max(0, x - TRACING_TOLERANCE));
+            const startY = Math.floor(Math.max(0, y - TRACING_TOLERANCE));
+            const sizeX = Math.floor(Math.min(canvas.width - startX, TRACING_TOLERANCE * 2));
+            const sizeY = Math.floor(Math.min(canvas.height - startY, TRACING_TOLERANCE * 2));
 
             // Scan the invisible hit map canvas to see if they are over "ink"
             if (sizeX > 0 && sizeY > 0) {
                 const imgData = hitCtx.getImageData(startX, startY, sizeX, sizeY).data;
-                const traceTolSq = TRACING_TOLERANCE * TRACING_TOLERANCE;
-                const maxRadSq = maxRadius * maxRadius;
-
                 for (let i = 3; i < imgData.length; i += 4) {
-                    if (imgData[i] > 50) { // If Alpha > 50, text ink is here
-                        const pixelIndex = Math.floor(i / 4);
-                        const localX = pixelIndex % sizeX;
-                        const localY = Math.floor(pixelIndex / sizeX);
-                        const pixelX = startX + localX;
-                        const pixelY = startY + localY;
-                        
-                        // Calculate actual distance to the center point (x, y)
-                        const distSq = (pixelX - x) * (pixelX - x) + (pixelY - y) * (pixelY - y);
-
-                        if (distSq <= traceTolSq) {
-                            isCorrect = true;
-                            shouldDraw = true;
-                            break; // Best outcome found, stop scanning
-                        } else if (distSq <= maxRadSq) {
-                            shouldDraw = true; // Inside the orange buffer, keep scanning just in case a closer pixel exists
-                        }
+                    if (imgData[i] > 50) { // Alpha > 50 means text ink is here
+                        isCorrect = true;
+                        break; 
                     }
                 }
             }
 
-            if (shouldDraw) {
-                userProgress.push({x, y, correct: isCorrect, break: false});
-                
-                if (!isCorrect) {
-                    statusMsg.innerText = "Oops! You're leaving the path!";
-                    statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center feedback-wrong";
-                } else {
-                    statusMsg.innerText = "Beautiful tracing! 🌿";
-                    statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center feedback-correct";
-                }
+            // Track coverage
+            if (isCorrect) {
+                const clearRadiusSq = (TRACING_TOLERANCE * 1.5) ** 2; // Brush size for clearing ink
+                inkPoints = inkPoints.filter(p => {
+                    const dx = p.x - x;
+                    const dy = p.y - y;
+                    return (dx*dx + dy*dy) > clearRadiusSq;
+                });
+            }
+
+            // Track score
+            totalFrames++;
+            if (isCorrect) correctFrames++;
+
+            // Save point
+            userProgress.push({x, y, correct: isCorrect, break: false});
+            
+            // Update UI status
+            if (!isCorrect) {
+                statusMsg.innerText = "Oops! You're leaving the path!";
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center feedback-wrong";
             } else {
-                // Not drawing, but we need to record a "break" so the line doesn't jump
-                // when they return to the path from far away.
-                if (userProgress.length > 0 && !userProgress[userProgress.length - 1].break) {
-                    userProgress.push({x, y, correct: false, break: true});
-                }
-                
-                statusMsg.innerText = "Find the vines to start tracing!";
-                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-green-600";
+                statusMsg.innerText = "Beautiful tracing! 🌿";
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center feedback-correct";
             }
 
             draw();
         }
 
-        // Helper function to handle responsive canvas scaling
+        // --- SUBMISSION & SCORING ---
+        function submitScoreAndAdvance() {
+            if (totalFrames === 0) {
+                statusMsg.innerText = "You haven't traced anything yet! Hold SHIFT.";
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center feedback-wrong";
+                return;
+            }
+
+            // Accuracy: How well they stayed on the line when they were drawing
+            const accuracy = correctFrames / totalFrames;
+            
+            // Coverage: How much of the actual letter they covered
+            const rawCoverage = (initialInkCount - inkPoints.length) / initialInkCount;
+            // Make coverage slightly forgiving (covering 90% is considered perfect)
+            const effectiveCoverage = Math.min(1.0, rawCoverage / 0.90);
+            
+            // Combined Score Calculation
+            const score = Math.round((accuracy * effectiveCoverage) * 100);
+            isPenDown = false; // Force pen up to prevent drawing during animation
+
+            // Update Running Average Score
+            sessionScores.push(score);
+            const sum = sessionScores.reduce((a, b) => a + b, 0);
+            const avg = Math.round(sum / sessionScores.length);
+            document.getElementById('runningScoreDisplay').innerText = `${avg}%`;
+
+            if (score >= 90) {
+                statusMsg.innerText = `Amazing! Score: ${score}% 🌟`;
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-purple-600 drop-shadow-md";
+            } else if (score >= 70) {
+                statusMsg.innerText = `Great job! Score: ${score}% 🌿`;
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-green-600";
+            } else if (score >= 40) {
+                statusMsg.innerText = `Good practice! Score: ${score}% 🌱`;
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-blue-600";
+            } else {
+                statusMsg.innerText = `Score: ${score}% - Make sure to finish the whole word!`;
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-orange-600";
+            }
+
+            // Wait a few seconds so they can see their score, then advance
+            setTimeout(() => {
+                advanceToNextItem();
+            }, 2500);
+        }
+
+        function advanceToNextItem() {
+            const currentItemIndex = itemSelect.selectedIndex;
+            const currentLevelIndex = levelSelect.selectedIndex;
+
+            if (currentItemIndex < itemSelect.options.length - 1) {
+                itemSelect.selectedIndex = currentItemIndex + 1;
+                initLetter();
+            } else if (currentLevelIndex < levelSelect.options.length - 1) {
+                levelSelect.selectedIndex = currentLevelIndex + 1;
+                updateItemsDropdown(); 
+            } else {
+                statusMsg.innerText = "You've completed the whole garden! 🌻";
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-green-600";
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+
         function getPointerCoords(e) {
             const rect = canvas.getBoundingClientRect();
-            // Scale x and y in case the canvas is sized down by CSS
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            
             let clientX = e.clientX;
             let clientY = e.clientY;
             
@@ -445,56 +530,89 @@
                 clientX = e.touches[0].clientX;
                 clientY = e.touches[0].clientY;
             }
-
             return {
                 x: (clientX - rect.left) * scaleX,
                 y: (clientY - rect.top) * scaleY
             };
         }
 
+        // Pointer Movements
         canvas.addEventListener('mousemove', (e) => {
             const coords = getPointerCoords(e);
-            checkPath(coords.x, coords.y);
+            currentX = coords.x;
+            currentY = coords.y;
+            checkPath(currentX, currentY);
         });
 
-        // Touch support for touchscreens
         canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
             const coords = getPointerCoords(e);
-            checkPath(coords.x, coords.y);
+            currentX = coords.x;
+            currentY = coords.y;
+            checkPath(currentX, currentY);
         }, { passive: false });
 
-        levelSelect.addEventListener('change', updateItemsDropdown);
-        itemSelect.addEventListener('change', initLetter);
-        resetBtn.addEventListener('click', initLetter);
-        sizeSlider.addEventListener('input', initLetter); // Automatically update when sizing
-
-        // Spacebar to advance to the next letter
+        // Shift / Enter Keyboard controls
         document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault(); // Prevent spacebar from scrolling down the page
-                advanceToNextItem();
+            if (e.key === 'Shift') {
+                if (!isPenDown) {
+                    isPenDown = true;
+                    // Immediately evaluate the current position when pressed down
+                    checkPath(currentX, currentY);
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                submitScoreAndAdvance();
             }
         });
 
-        function advanceToNextItem() {
-            const currentItemIndex = itemSelect.selectedIndex;
-            const currentLevelIndex = levelSelect.selectedIndex;
-
-            if (currentItemIndex < itemSelect.options.length - 1) {
-                // Move to next item in the same level
-                itemSelect.selectedIndex = currentItemIndex + 1;
-                initLetter();
-            } else if (currentLevelIndex < levelSelect.options.length - 1) {
-                // End of level, move to the next level
-                levelSelect.selectedIndex = currentLevelIndex + 1;
-                updateItemsDropdown(); // This updates the item list and triggers initLetter
-            } else {
-                // Reached the end of all levels
-                statusMsg.innerText = "You've completed the whole garden! 🌻";
-                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-green-600";
+        function handlePenUp() {
+            if (isPenDown) {
+                isPenDown = false;
+                // Add a break point to separate lines when pen is lifted
+                if (userProgress.length > 0 && !userProgress[userProgress.length - 1].break) {
+                    userProgress.push({x: 0, y: 0, correct: false, break: true});
+                }
+                statusMsg.innerText = "Press ENTER when finished!";
+                statusMsg.className = "h-12 text-2xl font-bold flex items-center justify-center text-blue-600";
             }
         }
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'Shift') {
+                handlePenUp();
+            }
+        });
+
+        // Mouse/Touch click-and-drag fallbacks
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Only trigger on left-click
+            isPenDown = true;
+            const coords = getPointerCoords(e);
+            currentX = coords.x;
+            currentY = coords.y;
+            checkPath(currentX, currentY);
+        });
+
+        window.addEventListener('mouseup', handlePenUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            isPenDown = true;
+            const coords = getPointerCoords(e);
+            currentX = coords.x;
+            currentY = coords.y;
+            checkPath(currentX, currentY);
+        });
+
+        window.addEventListener('touchend', handlePenUp);
+        window.addEventListener('touchcancel', handlePenUp);
+
+        // UI Listeners
+        levelSelect.addEventListener('change', updateItemsDropdown);
+        itemSelect.addEventListener('change', initLetter);
+        resetBtn.addEventListener('click', initLetter);
+        sizeSlider.addEventListener('input', initLetter); 
+        difficultySelect.addEventListener('change', initLetter);
 
         // Wait for the Google Font to load before rendering
         document.fonts.ready.then(() => {
